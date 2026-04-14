@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogos Online – Baixar App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+        :root {
+            --green: #00E676;
+            --green-dark: #00C853;
+            --green-glow: rgba(0, 230, 118, 0.25);
+            --red: #FF1744;
+            --bg: #060B0F;
+            --surface: #0D1621;
+            --surface2: #111D2C;
+            --text: #F0F4F8;
+            --muted: #6B8199;
+            --border: rgba(255,255,255,0.07);
+        }
+ 
+        html { scroll-behavior: smooth; }
+ 
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Barlow', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+ 
+        /* ── ANIMATED PITCH LINES BACKGROUND ── */
+        .pitch-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 59px,
+                    rgba(255,255,255,0.015) 59px,
+                    rgba(255,255,255,0.015) 60px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 59px,
+                    rgba(255,255,255,0.015) 59px,
+                    rgba(255,255,255,0.015) 60px
+                );
+        }
+        .pitch-bg::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(0,230,118,0.06) 0%, transparent 70%),
+                        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(0,110,220,0.05) 0%, transparent 60%);
+        }
+ 
+        /* ── LIVE BADGE ── */
+        .live-badge {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: rgba(255,23,68,0.12);
+            border: 1px solid rgba(255,23,68,0.35);
+            color: var(--red);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+            padding: 5px 14px; border-radius: 999px;
+            text-transform: uppercase;
+            animation: fadeDown 0.6s ease both;
+        }
+        .live-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--red);
+            animation: pulse-red 1.2s ease-in-out infinite;
+        }
+        @keyframes pulse-red {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.4); }
+        }
+ 
+        /* ── HERO ── */
+        .hero {
+            position: relative; z-index: 1;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 60px 24px 40px;
+            text-align: center;
+        }
+ 
+        .hero-eyebrow {
+            margin-bottom: 28px;
+            animation: fadeDown 0.5s ease both;
+        }
+ 
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.2rem, 9vw, 7.5rem);
+            line-height: 0.95;
+            letter-spacing: 1px;
+            color: var(--text);
+            margin-bottom: 16px;
+            animation: fadeDown 0.6s 0.1s ease both;
+        }
+        .hero-title span {
+            color: var(--green);
+            display: block;
+        }
+ 
+        .hero-sub {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--muted);
+            font-weight: 500;
+            max-width: 480px;
+            margin: 0 auto 48px;
+            line-height: 1.6;
+            animation: fadeDown 0.6s 0.2s ease both;
+        }
+ 
+        /* ── SCOREBOARD TICKER ── */
+        .ticker-wrap {
+            width: 100%; overflow: hidden;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 0;
+            margin: 0 0 52px;
+            animation: fadeDown 0.6s 0.25s ease both;
+        }
+        .ticker-inner {
+            display: flex; gap: 0;
+            animation: ticker 28s linear infinite;
+            white-space: nowrap;
+        }
+        .ticker-item {
+            display: inline-flex; align-items: center; gap: 12px;
+            padding: 0 40px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 15px; font-weight: 700; letter-spacing: 0.5px;
+            color: var(--text);
+            border-right: 1px solid var(--border);
+        }
+        .ticker-score {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 9px; border-radius: 5px;
+            font-size: 14px; color: var(--green);
+            letter-spacing: 2px;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+ 
+        /* ── DOWNLOAD BUTTONS ── */
+        .btn-group {
+            display: flex; flex-direction: column; gap: 16px;
+            width: 100%; max-width: 420px;
+            animation: fadeUp 0.7s 0.35s ease both;
+        }
+ 
+        .btn-dl {
+            position: relative;
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            text-decoration: none;
+            color: var(--text);
+            font-family: 'Barlow', sans-serif;
+            transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .btn-dl::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(120deg, var(--green-glow), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-dl:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: 0 0 28px var(--green-glow); }
+        .btn-dl:hover::before { opacity: 1; }
+        .btn-dl:active { transform: scale(0.98); }
+ 
+        .btn-dl-info { text-align: left; }
+        .btn-dl-tag {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px; font-weight: 700; letter-spacing: 2px;
+            color: var(--green); text-transform: uppercase; margin-bottom: 4px;
+        }
+        .btn-dl-name {
+            font-size: 1.25rem; font-weight: 700; line-height: 1.2;
+        }
+        .btn-dl-meta {
+            font-size: 0.8rem; color: var(--muted); margin-top: 3px;
+        }
+ 
+        .btn-dl-icon {
+            width: 52px; height: 52px; border-radius: 14px;
+            background: var(--green);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.2s;
+        }
+        .btn-dl:hover .btn-dl-icon { transform: scale(1.1) rotate(-5deg); }
+        .btn-dl-icon svg { width: 26px; height: 26px; fill: #060B0F; }
+ 
+        /* ── STATS ROW ── */
+        .stats-row {
+            display: flex; gap: 0;
+            margin: 52px auto 0;
+            max-width: 420px; width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 14px; overflow: hidden;
+            animation: fadeUp 0.7s 0.45s ease both;
+        }
+        .stat {
+            flex: 1; padding: 18px 12px;
+            text-align: center;
+            border-right: 1px solid var(--border);
+        }
+        .stat:last-child { border-right: none; }
+        .stat-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem; color: var(--green); letter-spacing: 1px;
+        }
+        .stat-label {
+            font-size: 0.72rem; color: var(--muted); text-transform: uppercase;
+            letter-spacing: 1px; font-weight: 600; margin-top: 2px;
+        }
+ 
+        /* ── TUTORIAL SECTION ── */
+        .tutorial {
+            position: relative; z-index: 1;
+            max-width: 560px; margin: 0 auto;
+            padding: 0 24px 80px;
+        }
+        .section-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.8rem; font-weight: 900; text-align: center;
+            letter-spacing: 0.5px; margin-bottom: 32px;
+            color: var(--text);
+        }
+        .section-title span { color: var(--green); }
+ 
+        .steps { display: flex; flex-direction: column; gap: 0; }
+ 
+        .step {
+            display: flex; gap: 20px; align-items: flex-start;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--border);
+            opacity: 0; transform: translateX(-20px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        .step.visible { opacity: 1; transform: translateX(0); }
+        .step:last-child { border-bottom: none; }
+ 
+        .step-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem; color: var(--green);
+            line-height: 1; flex-shrink: 0; width: 36px; text-align: center;
+        }
+        .step-body strong {
+            display: block; font-size: 1rem; font-weight: 700; margin-bottom: 4px;
+        }
+        .step-body p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+        .step-body code {
+            background: var(--surface2); border: 1px solid var(--border);
+            padding: 1px 7px; border-radius: 5px; font-family: monospace;
+            font-size: 0.85rem; color: var(--green);
+        }
+ 
+        /* ── FOOTER ── */
+        footer {
+            position: relative; z-index: 1;
+            text-align: center;
+            padding: 24px;
+            font-size: 0.8rem; color: var(--muted);
+            border-top: 1px solid var(--border);
+        }
+ 
+        /* ── ANIMATIONS ── */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+ 
+        /* ── FLOATING BALL ── */
+        .ball {
+            position: fixed; z-index: 0; pointer-events: none;
+            width: 420px; height: 420px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,230,118,0.07) 0%, transparent 70%);
+            top: -100px; right: -100px;
+            animation: floatBall 8s ease-in-out infinite;
+        }
+        .ball2 {
+            width: 300px; height: 300px;
+            top: auto; right: auto;
+            bottom: -60px; left: -80px;
+            background: radial-gradient(circle, rgba(0,110,220,0.06) 0%, transparent 70%);
+            animation-delay: -4s;
+        }
+        @keyframes floatBall {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(30px); }
+        }
+    </style>
+</head>
+<body>
+ 
+<div class="pitch-bg"></div>
+<div class="ball"></div>
+<div class="ball2"></div>
+ 
+<!-- HERO -->
+<section class="hero">
+ 
+    <div class="hero-eyebrow">
+        <span class="live-badge">
+            <span class="live-dot"></span>
+            Transmissão ao vivo
+        </span>
+    </div>
+ 
+    <h1 class="hero-title">
+        Assista jogos
+        <span>ao vivo</span>
+    </h1>
+ 
+    <p class="hero-sub">
+        Futebol em alta definição no seu Android. Instale agora e não perca nenhum lance.
+    </p>
+ 
+    <!-- TICKER -->
+    <div class="ticker-wrap">
+        <div class="ticker-inner" id="ticker">
+            <div class="ticker-item">Real Madrid <span class="ticker-score">2 · 1</span> Barcelona</div>
+            <div class="ticker-item">Man City <span class="ticker-score">0 · 0</span> Arsenal</div>
+            <div class="ticker-item">Flamengo <span class="ticker-score">3 · 2</span> Palmeiras</div>
+            <div class="ticker-item">PSG <span class="ticker-score">1 · 0</span> Bayern</div>
+            <div class="ticker-item">Liverpool <span class="ticker-score">2 · 2</span> Chelsea</div>
+            <div class="ticker-item">Inter <span class="ticker-score">1 · 1</span> Juventus</div>
+            <!-- duplicate for infinite loop -->
+            <div class="ticker-item">Real Madrid <span class="ticker-score">2 · 1</span> Barcelona</div>
+            <div class="ticker-item">Man City <span class="ticker-score">0 · 0</span> Arsenal</div>
+            <div class="ticker-item">Flamengo <span class="ticker-score">3 · 2</span> Palmeiras</div>
+            <div class="ticker-item">PSG <span class="ticker-score">1 · 0</span> Bayern</div>
+            <div class="ticker-item">Liverpool <span class="ticker-score">2 · 2</span> Chelsea</div>
+            <div class="ticker-item">Inter <span class="ticker-score">1 · 1</span> Juventus</div>
+        </div>
+    </div>
+ 
+    <!-- DOWNLOAD BUTTONS -->
+    <div class="btn-group">
+        <a href="https://www.mediafire.com/file/hmwgd6wni2ga8nx/base.apk/file" target="_blank" class="btn-dl">
+            <div class="btn-dl-info">
+                <div class="btn-dl-tag">Recomendado</div>
+                <div class="btn-dl-name">YouCine</div>
+                <div class="btn-dl-meta">APK · Versão atualizada</div>
+            </div>
+            <div class="btn-dl-icon">
+                <svg viewBox="0 0 24 24"><path d="M5 20H19V18H5M19 9H15V3H9V9H5L12 16L19 9Z"/></svg>
+            </div>
+        </a>
+ 
+        <a href="https://www.mediafire.com/file/nk89ldz2u8rfnms/base2.apk/file" target="_blank" class="btn-dl">
+            <div class="btn-dl-info">
+                <div class="btn-dl-tag">Alta Definição</div>
+                <div class="btn-dl-name">Futebol Live HD</div>
+                <div class="btn-dl-meta">APK · Stream em HD</div>
+            </div>
+            <div class="btn-dl-icon">
+                <svg viewBox="0 0 24 24"><path d="M5 20H19V18H5M19 9H15V3H9V9H5L12 16L19 9Z"/></svg>
+            </div>
+        </a>
+    </div>
+ 
+    <!-- STATS -->
+    <div class="stats-row">
+        <div class="stat">
+            <div class="stat-num">70+</div>
+            <div class="stat-label">Canais</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">HD</div>
+            <div class="stat-label">Qualidade</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">0€</div>
+            <div class="stat-label">Gratuito</div>
+        </div>
+    </div>
+ 
+</section>
+ 
+<!-- TUTORIAL -->
+<section class="tutorial">
+    <h2 class="section-title">Como <span>instalar</span></h2>
+ 
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+                <strong>Baixe o APK</strong>
+                <p>Clique num dos botões acima. O ficheiro APK será descarregado para o seu telemóvel.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+                <strong>Abra o ficheiro</strong>
+                <p>Vá às <strong>Notificações</strong> ou à pasta <strong>Transferências</strong> e toque no APK para iniciar.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+                <strong>Autorize a instalação</strong>
+                <p>Se o Android alertar, toque em <strong>Definições</strong> e ative <code>Permitir desta fonte</code>.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+                <strong>Pronto — aproveite!</strong>
+                <p>Abra o app, escolha o jogo e assista ao vivo em alta definição.</p>
+            </div>
+        </div>
+    </div>
+</section>
+ 
+<footer>
+    &copy; 2026 · Apenas para fins educativos · Utilize de forma responsável. WINNING GROUP. MAPUTO
+</footer>
+ 
+<script>
+    // Intersection Observer for step reveal
+    const steps = document.querySelectorAll('.step');
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach((e, i) => {
+            if (e.isIntersecting) {
+                setTimeout(() => e.target.classList.add('visible'), i * 80);
+            }
+        });
+    }, { threshold: 0.15 });
+    steps.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
+ 
